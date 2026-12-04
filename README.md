@@ -1,11 +1,11 @@
 # KitaMCTools ⛏️
 
-> All-in-one Minecraft tools in your browser, built for server owners, developers and builders.
+> Minecraft utilities for server owners, builders and developers, available as a Next.js web app and a TypeScript CLI.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Status: In development](https://img.shields.io/badge/status-in%20development-orange)
 
-KitaMCTools puts the Minecraft utilities you keep hunting for into one fast, clean web app, so you don't have to hop between a dozen different websites while setting up or building a server. It runs entirely in the browser: no account, no install.
+KitaMCTools combines Minecraft utilities in one project. The web app runs entirely in the browser and does not require an account. The `mcdev` command-line interface provides file inspection and conversion tools for Minecraft developers.
 
 <!-- TODO: add live demo link, e.g. **Live demo:** https://your-domain.example -->
 <!-- TODO: add a screenshot, e.g. ![KitaMCTools home page](docs/screenshot.png) -->
@@ -14,13 +14,13 @@ KitaMCTools puts the Minecraft utilities you keep hunting for into one fast, cle
 
 ## Why KitaMCTools?
 
-Setting up and running a Minecraft server usually means bouncing between separate sites for your MOTD, server icon, JSON text, calculators and more. KitaMCTools aims to bring **every tool a server owner or developer needs into one place**, including, eventually, a world converter.
+Setting up and running a Minecraft server often means using separate tools for MOTDs, server icons, JSON text and calculators. KitaMCTools puts many of those workflows in one web app, with additional Java Edition file utilities available through the CLI.
 
 > **Status:** work in progress. Only complete, fully working tools are listed in the catalog.
 
 ---
 
-## Available Tools
+## Web Tools
 
 | # | Tool | What it does |
 |---|------|--------------|
@@ -36,7 +36,8 @@ Setting up and running a Minecraft server usually means bouncing between separat
 | 10 | **Beacon Pyramid Calculator** | Pyramid size and mineral cost for tiers 1–4 |
 | 11 | **XP & Mob Farm Calculator** | XP level and farm calculations (1.8+ formulas) |
 | 12 | **Firework Rocket Designer** | Design rockets with a live particle preview |
-| 13 | **Leather Armor Dye Mixer** | Mix dyes across all ~5.7 million vanilla leather colors |
+| 13 | **AI Crash Log Analyzer** | Analyze crash logs with offline pattern matching and optional AI deep analysis |
+| 14 | **Leather Armor Dye Mixer** | Mix dyes across all ~5.7 million vanilla leather colors |
 
 More tools are on the way. See the [Roadmap](#roadmap).
 
@@ -53,12 +54,36 @@ More tools are on the way. See the [Roadmap](#roadmap).
 
 ---
 
+## Command-Line Tools
+
+The `mcdev` CLI provides five developer tools under `packages/world-nbt/`.
+
+| Tool | Command | Purpose |
+|---|---|---|
+| NBT & Region Inspector | `mcdev nbt` | Inspect `.dat`, `.nbt` and `.mca` files, including Anvil region chunk tables |
+| Loot Table Generator | `mcdev loot` | Validate loot tables and predicates, generate compact loot specs and preview HTML |
+| Worldgen Analyzer | `mcdev worldgen` | Analyze density function JSON or sample and visualize deterministic noise |
+| Schematic Converter | `mcdev schematic` | Analyze WorldEdit `.schem` files and convert between schematic and compact JSON |
+| Coordinate Calculator | `mcdev coords` | Convert block, chunk and region coordinates, calculate portal links and inspect slime chunks |
+
+List every registered command:
+
+```bash
+npm run mcdev -- --help
+npm run mcdev -- nbt --help
+```
+
+Common flags include `--json`, `--output <path>` and `--help`. Run `mcdev <tool> --help` for tool-specific options.
+
+---
+
 ## Tech Stack
 
 - [Next.js](https://nextjs.org/) (App Router)
 - [React 19](https://react.dev/)
 - [TypeScript](https://www.typescriptlang.org/) (strict)
 - [Tailwind CSS v4](https://tailwindcss.com/)
+- [Vitest](https://vitest.dev/)
 - ESLint
 
 ---
@@ -88,6 +113,15 @@ npm run build
 npm start
 ```
 
+Run the CLI and test suites with:
+
+```bash
+npm run mcdev -- --help
+npm run typecheck:cli
+npm test
+npm run lint
+```
+
 ---
 
 ## Project Structure
@@ -102,12 +136,18 @@ KitaMCTools/
 │   ├── tools/        # One folder per tool (each tool is its own page)
 │   ├── layout.tsx    # Root layout and theme initialization
 │   └── page.tsx      # Home page
-├── docs/             # Architecture and maintenance guide
+├── bin/
+│   ├── mcdev.js      # Executable package entry
+│   └── mcdev.ts      # CLI tool dispatcher
+├── packages/
+│   └── world-nbt/    # NBT, loot, worldgen, schematic and coordinate tools
+├── tests/            # CLI unit and fixture tests
+├── docs/             # Architecture and maintenance guides
 ├── public/           # Static assets
 └── README.md
 ```
 
-For the full architecture, theme system and maintenance guide, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+For the web app architecture, see [`docs/WEBAPP-ARCHITECTURE.md`](docs/WEBAPP-ARCHITECTURE.md). For the CLI package layout and tool contract, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
@@ -131,7 +171,7 @@ For the full architecture, theme system and maintenance guide, see [`docs/ARCHIT
 }
 ```
 
-Available categories: `build-planning`, `shapes`, `art-palettes`, `seeds-worlds`, `calculators-games`, `creator-tools`, `utilities`.
+Available categories: `creator-tools`, `calculators-games`, `shapes`, `art-palettes`, `utilities`.
 
 Once registered, the tool automatically appears in **Explore Tools**, the **Quick Launcher**, category filters and the favorites list.
 
